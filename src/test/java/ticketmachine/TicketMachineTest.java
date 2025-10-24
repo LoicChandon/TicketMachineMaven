@@ -97,4 +97,20 @@ class TicketMachineTest {
 		// THEN La balance est remise à zéro
 		assertEquals(0, machine.getBalance(), "refund() n'a pas remis la balance à zéro");
 	}
+
+	@Test
+	// S9 : on ne peut pas insérer un montant négatif
+	void insertNegativeAmountThrowsException() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN & THEN On essaie d'insérer un montant négatif et une exception est levée
+		try {
+			machine.insertMoney(-10);
+		} catch (IllegalArgumentException e) {
+			// Test réussi
+			return;
+		}
+		// Si on arrive ici, c'est que l'exception n'a pas été levée : échec du test
+		throw new AssertionError("L'insertion d'un montant négatif n'a pas levé d'exception");
+	}
+
 }

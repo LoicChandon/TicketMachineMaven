@@ -1,7 +1,9 @@
 package ticketmachine;
 
-import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class TicketMachineTest {
 	private static final int PRICE = 50; // Une constante
@@ -33,4 +35,66 @@ class TicketMachineTest {
 		assertEquals(10 + 20, machine.getBalance(), "La balance n'est pas correctement mise à jour");
 	}
 
+	@Test
+	// S3 : on n’imprime pas leticket si le montant inséré est insuffisant 
+	void ticketNotPrintedIfInsufficientBalance() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant insuffisant
+		//machine.insertMoney(0);
+		// THEN La tentative d'impression échoue
+		assertFalse(machine.printTicket(), "Le ticket a été imprimé malgré un solde insuffisant");
+	}
+
+	@Test
+	// S4 :  on imprime le ticket si le montant inséré est suffisant
+	void ticketPrintedIfSufficientBalance() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant suffisant
+		machine.insertMoney(PRICE);
+		// THEN La tentative d'impression réussit
+		assertEquals(true, machine.printTicket(), "Le ticket n'a pas été imprimé malgré un solde suffisant");
+	}
+
+	@Test
+	// S5 : Quand on imprime un ticket la balance est décrémentée du prix du ticket
+	void balanceDecrementedWhenTicketPrinted() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant suffisant et on imprime un ticket
+		machine.insertMoney(PRICE + 20);
+		machine.printTicket();
+		// THEN La balance est décrémentée du prix du ticket
+		assertEquals(20, machine.getBalance(), "La balance n'a pas été décrémentée du prix du ticket");
+	}
+
+	@Test
+	// S6 : le montant collecté est mis à jour quand on imprime un ticket (pas avant)
+	void totalUpdatedWhenTicketPrinted() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant suffisant et on imprime un ticket
+		machine.insertMoney(PRICE);
+		machine.printTicket();
+		// THEN Le montant collecté est mis à jour
+		assertEquals(PRICE, machine.getTotal(), "Le montant collecté n'a pas été mis à jour après impression du ticket");
+	}
+
+	@Test
+	// S7 : refund() rend correctement la monnaie
+	void refundReturnsBalance() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant
+		machine.insertMoney(30);
+		// THEN refund() rend ce montant
+		assertEquals(30, machine.refund(), "refund() n'a pas rendu le bon montant");
+	}
+
+	@Test
+	// S8 : refund()remet la balance à zéro
+	void refundResetsBalance() {
+		// GIVEN : une machine vierge (initialisée dans @BeforeEach)
+		// WHEN On insère un montant et on demande un remboursement
+		machine.insertMoney(30);
+		machine.refund();
+		// THEN La balance est remise à zéro
+		assertEquals(0, machine.getBalance(), "refund() n'a pas remis la balance à zéro");
+	}
 }

@@ -113,4 +113,18 @@ class TicketMachineTest {
 		throw new AssertionError("L'insertion d'un montant négatif n'a pas levé d'exception");
 	}
 
+	@Test
+	// S10 : on ne peut pas créer de machine qui délivre des tickets dont le prix est négatif
+	void createMachineWithNegativePriceThrowsException() {
+		// WHEN & THEN On essaie de créer une machine avec un prix négatif et une exception est levée
+		try {
+			TicketMachine badMachine = new TicketMachine(-50);
+		} catch (IllegalArgumentException e) {
+			// Test réussi
+			return;
+		}
+		// Si on arrive ici, c'est que l'exception n'a pas été levée : échec du test
+		throw new AssertionError("La création d'une machine avec un prix négatif n'a pas levé d'exception");
+	}
+
 }
